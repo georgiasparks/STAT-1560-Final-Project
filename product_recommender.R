@@ -1,51 +1,88 @@
-#Idk if we should have this outside or inside function
-
-#Downloading English language model
-english_model <- udpipe_download_model(language = "english")
-
-#Loading model for use
-ud_model <- udpipe_load_model(english_model$file_model)
-
-
-
-identify_products <- function(products, traits) {
+#Take in reviews, the type of reviews, product_category, products and their  traits (output from identify_products), desired traits,  reviewer profile (like skin tone, skin type, hair color)
+product_recommender <- function(reviews, category, product_traits, 
+    desired_traits = NULL,  
+reviewer_profile = list(skin_tone = NULL, skin_type = NULL, 
+                        hair_color = NULL, eye_color = NULL)) {
   
-  #Clean products outside of function (?) 
+  #Only getting products for our specific category
+  typed_products <- product_traits %>%
+    filter(product_category == category)
   
-  clean_description <- products$description %>%
-    #makes string in lower case
-    str_to_lower() %>%
-    #Replaces all hyphens with spaces
-    str_replace_all("-", " ")
+  #Keeping only  reviews for the product descriptions we have and adds 
+  #traits we need
   
   
-  #Annotate products
-  annotated_products <- udpipe_annotate(ud_model, x = clean_description, 
-                                        doc_id = products$name) %>%
-    #Transform into tibble
-    as_tibble()
+  #Also might need to modify depending on data
+  filtered_reviews <- stringdist_inner_join(
+    reviews, 
+    typed_products,
+    #Add product names to
+    by = c("product_name" = "product_name"), 
+    #we can change this depending on how far the distance is
+    method = "jw",
+    max_dist = 0.15                        
+  ) %>% 
+    rename(product_name = product_name.y)
   
-  #Determining product traits
-  product_traits <- annotated_products %>%
-    #Filtering based solely on adjectives
-    filter(lemma %in% traits) %>%
-    distinct(doc_id, lemma) %>% 
-    #Traits per product 
-    group_by(doc_id) %>%
+  
+  #Filtering based on reviewer profile  
+  if (!is.null(reviewer_profile$skin_tone)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(skin_tone == reviewer_profile$skin_tone)
+  }
+  if (!is.null(reviewer_profile$skin_type)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(skin_type == reviewer_profile$skin_type)
+  }
+  if (!is.null(reviewer_profile$hair_color)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(hair_color == reviewer_profile$hair_color)
+  }
+  if (!is.null(reviewer_profile$eye_color)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(eye_color == reviewer_profile$eye_color)
+  }
+  
+  
+  
+  recommendations <- filtered_reviews %>%
+    group_by(product_name, traits) %>%
     summarise(
-      traits = paste(lemma, collapse = ", "),
+      avg_rating = mean(rating, na.rm = TRUE),
+      n_reviews = n(),
       .groups = "drop"
-    ) %>%
-    rename(product_name = doc_id)
+    )
   
   
-  #Adding product type
-  product_traits$product_type <- products$product_type[match(product_traits$product_name, products$name)]
   
-  # Adding brand
-  product_traits$brand <- products$brand[match(product_traits$product_name, products$name)]
+  if( !is.null(desired_traits) & length(desired_traits) > 0) {
+    trait_vec <- unlist(desired_traits) %>% 
+      str_to_lower() %>% 
+      str_trim()
+    
+    
+    #Protect against word boundaries
+    
+    trait_pattern <- paste0("\\b(", paste(trait_vec, collapse = "|"), ")\\b")
+    
+    recommendations <- recommendations %>%
+      mutate(
+        trait_matches = str_count(traits, trait_pattern),
+        score = (trait_matches * 2) + avg_rating
+      ) %>%
+      filter(trait_matches > 0) %>%
+      arrange(desc(score), desc(n_reviews))
+  } else {
+    recommendations <- recommendations %>%
+      arrange(desc(avg_rating), desc(n_reviews))
+  }
   
-  #Maybe add a section for multiword traits?
   
-  return(product_traits)
+  
+  
+  return(recommendations)
 }
