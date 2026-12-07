@@ -43,10 +43,9 @@ identify_products <- function(products, traits) {
     rename(product_name = doc_id)
   
   
-  
-  
-  
-  
+  #Adding category
+  product_traits$product_category <-
+    products$category_3[match(product_traits$product_name, products$product_name)]
   
   #Maybe add a section for multiword traits?
   
