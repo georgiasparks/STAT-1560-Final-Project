@@ -1,7 +1,3 @@
-#Doc for identifying traits
-
-
-
 #Idk if we should have this outside or inside function
 
 #Downloading English language model
@@ -25,7 +21,7 @@ identify_products <- function(products, traits) {
   
   #Annotate products
   annotated_products <- udpipe_annotate(ud_model, x = clean_description, 
-                                        doc_id = products$product_name) %>%
+                                        doc_id = products$name) %>%
     #Transform into tibble
     as_tibble()
   
@@ -43,9 +39,11 @@ identify_products <- function(products, traits) {
     rename(product_name = doc_id)
   
   
-  #Adding category
-  product_traits$product_category <-
-    products$category_3[match(product_traits$product_name, products$product_name)]
+  #Adding product type
+  product_traits$product_type <- products$product_type[match(product_traits$product_name, products$name)]
+  
+  # Adding brand
+  product_traits$brand <- products$brand[match(product_traits$product_name, products$name)]
   
   #Maybe add a section for multiword traits?
   

@@ -1,0 +1,318 @@
+---
+title: "Untitled"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Design
+
+For now I'm thinking
+
+-   Product data, analyze words in their description
+
+-   Analyze reviews based on reviewer attribute
+
+-   Connect products to reviews
+
+    -   Functions:
+
+        -   product_words -\> identifies key terms in the products... like texture, color, long lasting
+
+            -   Input: product data
+
+            -   Output: product each with characteristics of product
+
+        -   recommender -\> uses reviewer attributes and their reviews to connect it to product terms based on desired product characteristic (texture, color, longwear)
+
+            -   Do we do it by product? Like a function per product type (like one for mascara, one for foundation, lipstick, etc). Or just add that as an argument?
+
+        -   simulation -\> I'm trying to think of a way to simulate, like if we were a makeup company, and we wanted to see how our new product and its description performs with different consumer subgroups before launching.
+
+            -   Simulate ratings based on previous baseline reviews
+
+```{r}
+library(dplyr)
+library(readxl)
+library(readr)
+library(udpipe)
+library(stringr)
+
+
+```
+
+```{r}
+#Importing product data
+
+amazon_eyes <- read_excel("~/Desktop/export_site_name-amazon-com_category-eyes_has_price-false_has_ingredients-true_has_sku-false_1751834209(1).xlsx")
+
+ulta_lipstick <- read_excel("~/Desktop/export_site_name-ulta_category-lipstick_has_price-false_has_ingredients-false_has_sku-false_1751888561.xlsx")
+
+amazon_face <- read_excel("~/Desktop/export_site_name-amazon-co-uk_category-face_has_price-false_has_ingredients-false_has_sku-false_1751953235.xlsx")
+
+output <-  read_csv("~/Desktop/output.csv")
+
+products <- c(amazon_eyes, ulta_lipstick, amazon_face)
+
+
+
+```
+
+```{r}
+
+```
+
+```{}
+```
+
+```{r}
+#Importing review data
+reviews_0_250 <- read_csv("~/Desktop/reviews_0-250.csv")
+reviews_250_500 <- read_csv("~/Desktop/reviews_250-500.csv")
+reviews_500_750 <- read_csv("~/Desktop/reviews_500-750.csv")
+reviews_750_1250 <- read_csv("~/Desktop/reviews_750-1250.csv")
+reviews_1250_end <- read_csv("~/Desktop/reviews_1250-end.csv")
+
+#Combining reviews
+reviews <- rbind(reviews_0_250, reviews_250_500, reviews_500_750,
+  reviews_750_1250, reviews_1250_end)
+
+#Removing unnecssary column
+reviews <- reviews[, -1]
+
+#Removing NAs from
+reviews <- reviews_0_250 %>%
+  filter(is.na(all(skin_type, skin_tone, eye_color, hair_color)))
+
+```
+
+```{r}
+library(fuzzyjoin)
+
+
+
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Connecting product description to product reviews
+```{r}
+#If not installed already
+library(stringdist)
+
+product_name_matches <- 
+
+
+```
+
+
+
+
+
+
+
+
+
+
+##Identify Makeup Traits
+
+```{r}
+
+#Idk if we should have this outside or inside function
+
+#Downloading English language model
+  english_model <- udpipe_download_model(language = "english")
+  
+  #Loading model for use
+  ud_model <- udpipe_load_model(english_model$file_model)
+  
+  
+  
+identify_products <- function(products, traits) {
+  
+  #Clean products outside of function (?) 
+
+  clean_description <- products$description %>%
+    #makes string in lower case
+    str_to_lower() %>%
+    #Replaces all hyphens with spaces
+    str_replace_all("-", " ")
+
+
+  #Annotate products
+  annotated_products <- udpipe_annotate(ud_model, x = clean_description, 
+  doc_id = products$name) %>%
+    #Transform into tibble
+    as_tibble()
+  
+  #Determining product traits
+ product_traits <- annotated_products %>%
+   #Filtering based solely on adjectives
+    filter(lemma %in% traits) %>%
+   distinct(doc_id, lemma) %>% 
+   #Traits per product 
+    group_by(doc_id) %>%
+    summarise(
+      traits = paste(lemma, collapse = ", "),
+      .groups = "drop"
+    ) %>%
+    rename(product_name = doc_id)
+   
+   
+ #Adding product type
+product_traits$product_type <- products$product_type[match(product_traits$product_name, products$name)]
+
+# Adding brand
+product_traits$brand <- products$brand[match(product_traits$product_name, products$name)]
+ 
+ #Maybe add a section for multiword traits?
+ 
+  return(product_traits)
+}
+
+```
+
+
+
+```{r}
+
+#Take in reviews, the type of reviews, product_category, products and their  traits (output from identify_products), desired traits,  reviewer profile (like skin tone, skin type, hair color)
+product_recommender <- function(reviews, type, product_traits, desired_traits = NULL,  reviewer_profile = list(skin_tone = NULL, skin_type = NULL, hair_color = NULL, eye_color = NULL)) {
+  
+  #Only getting products for our specific category
+  typed_products <- product_traits %>%
+    filter(product_type == type)
+  
+  #Keeping only  reviews for the product descriptions we have and adds 
+  #traits we need 
+  filtered_reviews <- stringdist_inner_join(
+  reviews, 
+  typed_products,
+  by = c("product_name" = "product_name", "brand_name" = "brand"), 
+  #we can change this depending on how far the distance is
+  #method = "jw",
+  max_dist = 10                        
+) %>% rename(product_name = product_name.y)
+
+  
+  #Filtering based on reviewer profile  
+  if (!is.null(reviewer_profile$skin_tone)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(skin_tone == reviewer_profile$skin_tone)
+  }
+  if (!is.null(reviewer_profile$skin_type)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(skin_type == reviewer_profile$skin_type)
+  }
+  if (!is.null(reviewer_profile$hair_color)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(hair_color == reviewer_profile$hair_color)
+  }
+  if (!is.null(reviewer_profile$eye_color)) {
+    filtered_reviews <- filtered_reviews %>% 
+      
+      filter(eye_color == reviewer_profile$eye_color)
+  }
+  
+#Re
+   
+ recommendations <- filtered_reviews %>%
+   group_by(product_name, traits) %>%
+    summarise(
+      avg_rating = mean(rating, na.rm = TRUE),
+      n_reviews = n(),
+      .groups = "drop"
+    )
+  
+  
+  
+  if( !is.null(desired_traits) & length(desired_traits) > 0) {
+    trait_vec <- unlist(desired_traits) %>% 
+      str_to_lower() %>% 
+      str_trim()
+   
+    
+     #Protect against word boundaries
+    
+    trait_pattern <- paste0("\\b(", paste(trait_vec, collapse = "|"), ")\\b")
+    recommendations <- recommendations %>%
+      mutate(
+        trait_matches = str_count(traits, trait_pattern),
+        score = (trait_matches * 2) + avg_rating
+      ) %>%
+      filter(trait_matches > 0) %>%
+      arrange(desc(score), desc(n_reviews))
+  } else {
+    recommendations <- recommendations %>%
+      arrange(desc(avg_rating), desc(n_reviews))
+  }
+  
+  return(recommendations)
+}
+
+```
+
+
+
+
+
+```{r}
+
+
+ product_launch_simulation <- function(new_product_description, n_reviews )
+```
+
+
+
+
+
+
+```{r}
+sensory_traits <- c(
+  # Feel & Texture
+  "creamy", "silky", "velvety", "smooth", "soft", "weightless", "lightweight",
+  "non greasy", "oil free", "hydrating", "moisturizing", "nourishing", "soothing",
+  "cooling", "plumping", "gel", "balmy", "buttery", "airy", "breathable", "gentle",
+ 
+  "matte", "dewy", "glow", "luminous", "radiant", "shimmer", "glossy", "satin",
+  "natural", "sheer", "buildable", "pigmented", "bold", "vibrant", "voluminous",
+  "lengthening", "curling", "defining", "blurring", "brightening",
+
+  "long lasting", "waterproof", "water resistant", "smudge proof", "transfer proof",
+  "sweat proof", "quick dry", "washable", "blendable", "flexible", "crease proof"
+)
+
+out <- identify_products(output, sensory_traits)
+
+out2 <- product_recommender(reviews, type = "lipstick",  out)
+
+
+```
+
+```{r}
+typed_products <- product_traits %>% filter(category == "eyes")
+nrow(typed_products)
+
+
+
