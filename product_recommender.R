@@ -9,6 +9,7 @@
 #' @param type A string entry detailing the beauty product category
 #' @param product_traits A tibble with one row per product with character columns corresponding
 #' to the product's name, traits, product type, and brand.
+#' @param desired_traits A character vector to further filter traits based on reviews
 #' 
 #' @return A tibble with one row per product with character column describing product name,
 #' traits, type, and brand, with numeric columns for the number of reviews and average rating.
@@ -75,10 +76,10 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   "eye_color")
   
   for (characteristic in profile_characteristics) {
-    cur_characteristic <- reviewer_proile[[characteristic]]
+    cur_characteristic <- reviewer_profile[[characteristic]]
     
     if (!is.null(cur_characteristic)) {
-      if (is_string(cur_characteristic)|| is.na(cur_characteristic)) {
+      if (!is_string(cur_characteristic)|| is.na(cur_characteristic)) {
         stop("`reviewer_profile$", characteristic, "` must be a single string.")
       }
     
@@ -179,19 +180,21 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
 
 
 
-#Examples
+#Sample tests
 
 sample_products <- tibble(
   name = c("HydraGlow Serum", "Pure Matte Foundation", "Charcoal Detox Mask", 
-           "Daily Sun Shield"),
-  brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare"),
-  product_type = c("Serum", "Foundation", "Mask", "Sunscreen"),
+           "Daily Sun Shield","Grip-Filled Primer","All-Day Prime"),
+  brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare","Lassié", "RealBrand"),
+  product_type = c("Serum", "Foundation", "Mask", "Sunscreen", "Primer", "Primer"),
   description = c(
     "A lightweight, hydrating facial serum formulated for dry and sensitive skin. 
     Fragrance-free.",
     "Long-wearing liquid foundation with a smooth, matte finish. Ideal for oily skin.",
     "Deep-cleansing clay mask that leaves pores feeling fresh and clean without drying.",
-    "Non-greasy, water-resistant mineral sunscreen that is gentle on sensitive skin."
+    "Non-greasy, water-resistant mineral sunscreen that is gentle on sensitive skin.",
+    "Lightweight, long-lasting primer to support sensitive skin",
+    "Long-lasting primer to go all day. Perfect for keeping makeup fresh."
   )
 )
 
@@ -203,18 +206,32 @@ results <- identify_products(sample_products, target_traits, ud_model)
 
 
 sample_reviews <-tibble(product_name = c("HydraGlow Serum", "Pure Matte Foundation", "Charcoal Detox Mask", 
-"Daily Sun Shield", "Grip-Filled Primer"),
-brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare", "Lassié"),
-product_type = c("Serum", "Foundation", "Mask", "Sunscreen", "Primer"),
-rating = c(5, 4, 2, 5, 4),
-skin_tone = c("medium", "medium", NA, "medium", "deep" ),
-skin_type = c("dry", "dry", "oily", NA, NA),
-hair_color = c("brown", NA, NA, NA, "black"),
-eye_color = c("brown", "brown", NA, NA, "brown")
+"Daily Sun Shield", "Grip-Filled Primer", "All-Day Prime","All-Day Prime" ),
+brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare", "Lassié", "RealBrand", "RealBrand"),
+product_type = c("Serum", "Foundation", "Mask", "Sunscreen", "Primer", "Primer", "Primer"),
+rating = c(5, 4, 2, 5, 4, 4, 5),
+skin_tone = c("medium", "medium", NA, "medium", "deep", "light", NA ),
+skin_type = c("dry", "dry", "oily", NA, NA, "sensitive", NA),
+hair_color = c("brown", NA, NA, NA, "black", "black", "blonde"),
+eye_color = c("brown", "brown", NA, NA, "brown", "blue", NA)
 
 )
 
-sample_rec1 <- product_recommender(sample_reviews, "Mask", results, "oily", reviewer_profile = NULL)
+#Sample to see product filtered on type
+sample_rec1 <- product_recommender(sample_reviews, "Primer", results, reviewer_profile = NULL)
 
+#Should get the Primer observations
+print(sample_rec1)
+
+#Sample using reviewer profile
+sample_rec2 <- product_recommender(sample_reviews, "Primer", results, 
+reviewer_profile = list(skin_type = "sensitive"))
+#Should only be All-Day Prime (1 review)
+print(sample_rec2)
+
+#Sample using desired_traits
+sample_rec3 <- product_recommender(sample_reviews, "Primer", results, desired_traits = c("sensitive"))
+#Should only be Grip-Filled Prime
+print(sample_rec3)
 
 
