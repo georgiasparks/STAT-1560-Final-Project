@@ -81,8 +81,6 @@ identify_products <- function(products, traits, model) {
     str_to_lower() 
    
    
-   
-  
   
   
   #Annotate products
@@ -91,16 +89,29 @@ identify_products <- function(products, traits, model) {
     #Transform into tibble
     as_tibble()
   
+  
+  
+  #Maybe dont use udpipe and just do string matching with a pattern?
+  #Avoids complication
   #Determining product traits
   product_traits <- annotated_products %>%
     #Filtering based word being an adjective and in traits
-    filter(#upos == "ADJ", 
-      lemma %in% traits) %>%
-    distinct(doc_id, lemma) %>% 
+    mutate(matched_trait = case_when(
+        #Finds if word in description exists in traits, turns into token
+        token %in% traits ~ token,
+        #Finds if the root word  exists in traits, turns into lemma
+        lemma %in% traits ~ lemma,
+      )
+    ) %>%
+    #Making sure none are NA
+    filter(!is.na(matched_trait)) %>%
+    #Just distinct product names and traits
+    distinct(doc_id, matched_trait) %>% 
     #Traits per product 
     group_by(doc_id) %>%
     summarise(
-      traits = paste(lemma, collapse = ", "),
+      #Making summary of product traits
+      traits = paste(matched_trait, collapse = ", "),
       .groups = "drop"
     ) %>%
     rename(product_name = doc_id)
