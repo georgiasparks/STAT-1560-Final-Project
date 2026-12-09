@@ -1,4 +1,21 @@
-optimize_product <- function(fit, trait_cols, subgroups, objective = "worst_case", max_traits = length(trait_cols), top_n = 5) {
+#' Optimize the best trait combination for a new product
+#' 
+#' @param fit A fitted linear model that predicts rating from product traits and
+#' reviewer attributes
+#' @param trait_cols A character vector of trait column names used in the model
+#' @param subgroups A data frame with one row per consumer subgroup with the 
+#' reviewer attribute columns
+#' @param objective If "worst_case," the function will rank by the lowest subgroup's
+#' rating; else, outputs will be ranked by averaging across subgroups
+#' @param max_traits The most traits a product can have (all possible traits by
+#' default)
+#' @param top_n How many trait combinations to be returned
+#' 
+#' @return A tibble of the top_n number of trait combinations with both worst
+#' case and average predicted ratings
+
+optimize_product <- function(fit, trait_cols, subgroups, objective = "worst_case", 
+                             max_traits = length(trait_cols), top_n = 5) {
   
   # tibble containing all possible trait combinations
   # 1 = has the trait, 0 = does not have the trait
