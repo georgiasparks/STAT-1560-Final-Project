@@ -23,7 +23,7 @@ ud_model <- udpipe_load_model(english_model$file_model)
 identify_products <- function(products, traits) {
   
   #Defining columns needed to determine identify the product
-  product_cols <- c("product_name", "product_type","description", "brand")
+  product_cols <- c("name", "product_type","description", "brand")
   
   #Testing that products is a dataframe
   if (!is.data.frame(products)) {
@@ -53,17 +53,17 @@ identify_products <- function(products, traits) {
   
   
   #Making sure traits are all characters
-  non_character_traits <- sapply(traits, is.character, logical(0))
-  if (length(non_character_traits) > 0) {
-    
+  if (!is.character(traits) || length(traits) == 0) {
+    stop("`traits` must be a non-empty character vector")
   }
   
   
+  #Non-NA traits in lower case
+  traits <- str_to_lower(traits[!is.na(traits)])
+  
   clean_description <- products$description %>%
     #Makes string in lower case
-    str_to_lower() %>%
-    #Replaces all hyphens with spaces
-    str_replace_all("-", " ")
+    str_to_lower() 
   
   
   #Annotate products
@@ -74,8 +74,8 @@ identify_products <- function(products, traits) {
   
   #Determining product traits
   product_traits <- annotated_products %>%
-    #Filtering based solely on traits
-    filter(lemma %in% traits) %>%
+    #Filtering based word being an adjective and in traits
+    filter(upos == "ADJ", lemma %in% traits) %>%
     distinct(doc_id, lemma) %>% 
     #Traits per product 
     group_by(doc_id) %>%
@@ -87,12 +87,16 @@ identify_products <- function(products, traits) {
   
   
   #Adding product type
-  product_traits$product_type <- products$product_type[match(product_traits$product_name, products$name)]
+  product_traits$product_type <- products$product_type[match(product_traits$product_name, 
+  products$name)]
   
   # Adding brand
-  product_traits$brand <- products$brand[match(product_traits$product_name, products$name)]
+  product_traits$brand <- products$brand[match(product_traits$product_name, 
+  products$name)]
   
   #Maybe add a section for multiword traits?
+  
+  #Or for grouping words together based on theme?
   
   return(product_traits)
 }

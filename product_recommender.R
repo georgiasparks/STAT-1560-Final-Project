@@ -1,4 +1,21 @@
 #Take in reviews, the type of reviews, product_category, products and their  traits (output from identify_products), desired traits,  reviewer profile (like skin tone, skin type, hair color)
+
+#' Recommends products based on reviewer profile
+#' 
+#' @param reviews A data frame with one row per review
+#' @param category A string entry detailing the beauty product category
+#' @param product_traits A tibble with one row per product with character columns corresponding
+#' to the product's name, traits, product type, and brand.
+#' 
+#' @return A tibble with one row per product with character column describing product name,
+#' traits, type, and brand, with numeric columns for the number of reviews and average rating.
+#' 
+#' 
+#'
+
+
+
+
 product_recommender <- function(reviews, category, product_traits, 
     desired_traits = NULL,  
 reviewer_profile = list(skin_tone = NULL, skin_type = NULL, 
@@ -48,7 +65,7 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   }
   
   
-  
+  #Finding average rating based on traits
   recommendations <- filtered_reviews %>%
     group_by(product_name, traits) %>%
     summarise(
@@ -70,8 +87,10 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
     trait_pattern <- paste0("\\b(", paste(trait_vec, collapse = "|"), ")\\b")
     
     recommendations <- recommendations %>%
+      
       mutate(
         trait_matches = str_count(traits, trait_pattern),
+        #Scoring the traits
         score = (trait_matches * 2) + avg_rating
       ) %>%
       filter(trait_matches > 0) %>%

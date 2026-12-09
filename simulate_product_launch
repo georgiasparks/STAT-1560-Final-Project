@@ -33,6 +33,7 @@ simulate_product_launch <- function(reviews, trait_cols, new_traits, profile, n_
     na.omit()
   
   # fit the linear model (rating against every other col)
+  #Maybe add interaction terms?
   fit <- lm(rating ~ ., data = model_data)
   
   # adding a row describing the new product and target consumer
@@ -62,3 +63,6 @@ simulate_product_launch <- function(reviews, trait_cols, new_traits, profile, n_
   
   return(simulated_reviews)
 }
+
+
+ 
