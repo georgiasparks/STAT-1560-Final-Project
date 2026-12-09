@@ -199,7 +199,7 @@ sample_products <- tibble(
 )
 
 target_traits <- c("lightweight", "hydrating", 
-                   "dry", "sensitive", "matte", "smooth", "oily", "gentle", "fresh")
+                   "dry", "sensitive", "matte", "smooth", "oily", "gentle", "fresh", "long-lasting")
 
 
 results <- identify_products(sample_products, target_traits, ud_model)
@@ -213,7 +213,7 @@ rating = c(5, 4, 2, 5, 4, 4, 5),
 skin_tone = c("medium", "medium", NA, "medium", "deep", "light", NA ),
 skin_type = c("dry", "dry", "oily", NA, NA, "sensitive", NA),
 hair_color = c("brown", NA, NA, NA, "black", "black", "blonde"),
-eye_color = c("brown", "brown", NA, NA, "brown", "blue", NA)
+eye_color = c("brown", "brown", NA, NA, "blue", "brown", "brown")
 
 )
 
@@ -232,6 +232,13 @@ print(sample_rec2)
 #Sample using desired_traits
 sample_rec3 <- product_recommender(sample_reviews, "Primer", results, desired_traits = c("sensitive"))
 #Should only be Grip-Filled Prime
+print(sample_rec3)
+
+#Sample using reviewer profile and desired traits
+
+sample_rec3 <- product_recommender(sample_reviews, "Primer", results, desired_traits = c("long-lasting"),
+ reviewer_profile = list(eye_color = "blue"))
+#Should only be Grip-Filled Primer
 print(sample_rec3)
 
 
