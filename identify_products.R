@@ -80,50 +80,69 @@ identify_products <- function(products, traits, model) {
     #Makes string in lower case
     str_to_lower() 
    
-   
+  #Forming regex pattern
+  pattern <- paste0("\\b(", str_c(str_escape(traits), collapse = "|"), ")\\b")
+  matched <- str_extract_all(str_to_lower(products$description), pattern)
   
+  product_traits <- products
+  product_traits$traits <- NA_character_
   
+  # 
+  for (i in seq_along(matched)) {
+    unique_matches <- unique(matched[[i]])
+    if (length(unique_matches) > 0) {
+      product_traits$traits[i] <- str_c(unique_matches, collapse = ", ")
+    }
+  }
+  
+  #
+  product_traits <- product_traits %>%
+    filter(!is.na(traits)) %>%
+    select(-description)
   #Annotate products
-  annotated_products <- udpipe_annotate(model, x = clean_description, 
-  doc_id = products$name) %>%
+  #annotated_products <- udpipe_annotate(model, x = clean_description, 
+ # doc_id = products$name) %>%
     #Transform into tibble
-    as_tibble()
+   # as_tibble()
   
   
   
   #Maybe dont use udpipe and just do string matching with a pattern?
   #Avoids complication
   #Determining product traits
-  product_traits <- annotated_products %>%
+  #product_traits <- annotated_products %>%
     #Filtering based word being an adjective and in traits
-    mutate(matched_trait = case_when(
+   # mutate(matched_trait = case_when(
         #Finds if word in description exists in traits, turns into token
-        token %in% traits ~ token,
+      #  token %in% traits ~ token,
         #Finds if the root word  exists in traits, turns into lemma
-        lemma %in% traits ~ lemma,
-      )
-    ) %>%
+      #  lemma %in% traits ~ lemma,
+    #  )
+   # ) %>%
     #Making sure none are NA
-    filter(!is.na(matched_trait)) %>%
+   # filter(!is.na(matched_trait)) %>%
     #Just distinct product names and traits
-    distinct(doc_id, matched_trait) %>% 
+   # distinct(doc_id, matched_trait) %>% 
     #Traits per product 
-    group_by(doc_id) %>%
-    summarise(
+   # group_by(doc_id) %>%
+   # summarise(
       #Making summary of product traits
-      traits = paste(matched_trait, collapse = ", "),
-      .groups = "drop"
-    ) %>%
-    rename(product_name = doc_id)
+     # traits = paste(matched_trait, collapse = ", "),
+     # .groups = "drop"
+   # ) %>%
+   # rename(product_name = doc_id)
+  
+  
+  
   
   
   #Adding product type
-  product_traits$product_type <- products$product_type[match(product_traits$product_name, 
-  products$name)]
+ # product_traits$product_type <- products$product_type[match(product_traits$product_name, 
+#  products$name)]
   
   # Adding brand
-  product_traits$brand <- products$brand[match(product_traits$product_name, 
-  products$name)]
+  #product_traits$brand <- products$brand[match(product_traits$product_name, 
+  #products$name)]
   
   product_traits$traits <- str_replace_all(product_traits$traits, pattern = "_",
                                            replace = "-")
@@ -158,7 +177,7 @@ sample_products <- tibble(
 )
 
 target_traits <- c("lightweight", "hydrating", 
-"dry", "sensitive", "matte", "smooth", "oily", "gentle", "fresh")
+"dry", "sensitive", "matte", "smooth", "oily", "gentle", "fresh", "NON-GREASY")
 
 
 results <- identify_products(sample_products, target_traits, ud_model)
@@ -190,6 +209,24 @@ expect_error(identify_products(mssing_brand, target_traits, ud_model))
 notcharcol_products <- sample_products
 notcharcol_products$product_name <- seq_len(nrow(nonchar_col_products))
 expect_error(identify_products(notchar_col_products, target_traits, ud_model))
+
+first_pattern <- paste0( str_c(target_traits, collapse = "| "))
+pattern <- paste0( str_c(unlist(matched[1]), collapse = ","))
+
+matched<-str_match_all(sample_products$description, first_pattern)
+
+
+sample_products$traits <- c()
+for (i in  1:length(matched)) {
+  #Matched traits
+  matched_traits <- matched[i]
+  
+}
+
+matched
+
+
+
 
 
 
