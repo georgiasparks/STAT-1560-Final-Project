@@ -1,9 +1,12 @@
-#Take in reviews, the type of reviews, product_category, products and their  traits (output from identify_products), desired traits,  reviewer profile (like skin tone, skin type, hair color)
+#Take in reviews, the type of reviews, type, products and their  traits (output from identify_products), desired traits,  reviewer profile (like skin tone, skin type, hair color)
 
 #' Recommends products based on reviewer profile
 #' 
-#' @param reviews A data frame with one row per review
-#' @param category A string entry detailing the beauty product category
+#' @param reviews A data frame with one row per review with character columns 
+#' for product name and product category, and reviewer attributes of skin_tone, 
+#' skin_type, hair_color, and eye_color. A numeric column is present for product
+#' rating.
+#' @param type A string entry detailing the beauty product category
 #' @param product_traits A tibble with one row per product with character columns corresponding
 #' to the product's name, traits, product type, and brand.
 #' 
@@ -15,15 +18,82 @@
 
 
 
-
-product_recommender <- function(reviews, category, product_traits, 
-    desired_traits = NULL,  
+#Maybe edit desired_traits? Unnecessary from the traits from product traits or not?
+product_recommender <- function(reviews, type, product_traits, desired_traits = NULL,  
 reviewer_profile = list(skin_tone = NULL, skin_type = NULL, 
                         hair_color = NULL, eye_color = NULL)) {
   
+  
+  #Testing that reviews is a dataframe
+  if (!is.data.frame(reviews)) {
+    stop("Reviews must be a dataframe.")
+  }
+  
+  #Making sure product_traits is a tibble
+  if (!is_tibble(product_traits)) {
+    stop("`product_traits` must be a tibble.")
+  }
+  
+  #Checking for desired traits being 
+  if (!is.null(desired_traits) && !is.character(desired_traits)) {
+    stop("`desired_traits` must be NULL or a character vector.")
+  }
+  
+  
+  #Identifying missing columns for product_traits
+  product_traits_cols <- c("product_name", "traits", "product_type", "brand")
+  missing_cols <- setdiff(product_traits_cols, names(product_traits))
+  if (length(missing_cols) > 0) {
+    stop("Missing necessary columns: ", paste(missing_cols, collapse = ", "))
+    
+  }
+  
+  #Identifying missing columns from reviews
+  review_cols <- c("product_name", "product_type", "rating")
+  missing_review_cols <- setdiff(review_cols, names(reviews))
+  if (length(missing_review_cols) > 0) {
+    stop("Missing necessary columns: ", paste(missing_review_cols, collapse = ", "))
+    
+  }
+  
+  #Checking if type is a string
+  if (!is_string(type) | is.na(type)) {
+    stop("`type` must be a single string.")
+  }
+  
+  
+  
+  #Checking that reviewer_profile is a list
+  if (!is.null(reviewer_profile) && !is.list(reviewer_profile) ) {
+    stop("`reviewer_profile` must be a list.")
+  }
+  
+  
+  
+  #Checking that each profile characeristic exists if not null and is a string
+  profile_characteristics <- c("skin_tone", "skin_type", "hair_color", 
+  "eye_color")
+  
+  for (characteristic in profile_characteristics) {
+    cur_characteristic <- reviewer_proile[[characteristic]]
+    
+    if (!is.null(cur_characteristic)) {
+      if (is_string(cur_characteristic)|| is.na(cur_characteristic)) {
+        stop("`reviewer_profile$", characteristic, "` must be a single string.")
+      }
+    
+    }
+  }
+  
+  
+  
+  
+  
+  
+  
   #Only getting products for our specific category
   typed_products <- product_traits %>%
-    filter(product_category == category)
+    filter(product_type == type)
   
   #Keeping only  reviews for the product descriptions we have and adds 
   #traits we need
@@ -67,7 +137,9 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   
   #Finding average rating based on traits
   recommendations <- filtered_reviews %>%
+    #Grouping products and their traits
     group_by(product_name, traits) %>%
+    #Summarizing ratings
     summarise(
       avg_rating = mean(rating, na.rm = TRUE),
       n_reviews = n(),
@@ -77,23 +149,24 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   
   
   if( !is.null(desired_traits) & length(desired_traits) > 0) {
-    trait_vec <- unlist(desired_traits) %>% 
+    trait_vector <- unlist(desired_traits) %>% 
       str_to_lower() %>% 
       str_trim()
     
     
     #Protect against word boundaries
     
-    trait_pattern <- paste0("\\b(", paste(trait_vec, collapse = "|"), ")\\b")
+    trait_pattern <- paste0("\\b(", paste(trait_vector, collapse = "|"), ")\\b")
     
     recommendations <- recommendations %>%
-      
       mutate(
+        #Counting how many traits from the reviews match our desired traits
         trait_matches = str_count(traits, trait_pattern),
-        #Scoring the traits
+        #Scoring the matches
         score = (trait_matches * 2) + avg_rating
       ) %>%
       filter(trait_matches > 0) %>%
+      #Arrange based on descending match score
       arrange(desc(score), desc(n_reviews))
   } else {
     recommendations <- recommendations %>%
@@ -101,7 +174,47 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   }
   
   
-  
-  
   return(recommendations)
 }
+
+
+
+#Examples
+
+sample_products <- tibble(
+  name = c("HydraGlow Serum", "Pure Matte Foundation", "Charcoal Detox Mask", 
+           "Daily Sun Shield"),
+  brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare"),
+  product_type = c("Serum", "Foundation", "Mask", "Sunscreen"),
+  description = c(
+    "A lightweight, hydrating facial serum formulated for dry and sensitive skin. 
+    Fragrance-free.",
+    "Long-wearing liquid foundation with a smooth, matte finish. Ideal for oily skin.",
+    "Deep-cleansing clay mask that leaves pores feeling fresh and clean without drying.",
+    "Non-greasy, water-resistant mineral sunscreen that is gentle on sensitive skin."
+  )
+)
+
+target_traits <- c("lightweight", "hydrating", 
+                   "dry", "sensitive", "matte", "smooth", "oily", "gentle", "fresh")
+
+
+results <- identify_products(sample_products, target_traits, ud_model)
+
+
+sample_reviews <-tibble(product_name = c("HydraGlow Serum", "Pure Matte Foundation", "Charcoal Detox Mask", 
+"Daily Sun Shield", "Grip-Filled Primer"),
+brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare", "Lassié"),
+product_type = c("Serum", "Foundation", "Mask", "Sunscreen", "Primer"),
+rating = c(5, 4, 2, 5, 4),
+skin_tone = c("medium", "medium", NA, "medium", "deep" ),
+skin_type = c("dry", "dry", "oily", NA, NA),
+hair_color = c("brown", NA, NA, NA, "black"),
+eye_color = c("brown", "brown", NA, NA, "brown")
+
+)
+
+sample_rec1 <- product_recommender(sample_reviews, "Mask", results, "oily", reviewer_profile = NULL)
+
+
+
