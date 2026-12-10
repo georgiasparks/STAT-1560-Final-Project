@@ -1,25 +1,66 @@
-#Take in reviews, the type of reviews, type, products and their  traits (output from identify_products), desired traits,  reviewer profile (like skin tone, skin type, hair color)
+#Take in reviews, the type of reviews, type, products and their  traits (output from identify_products), desired traits,  
+#reviewer profile (like skin tone, skin type, hair color)
 
 #' Recommends products based on reviewer profile
 #' 
 #' @param reviews A data frame with one row per review with character columns 
-#' for product name and product category, and reviewer attributes of skin_tone, 
+#' for product name brand, and product category, and reviewer attributes of skin_tone, 
 #' skin_type, hair_color, and eye_color. A numeric column is present for product
 #' rating.
+#' 
 #' @param type A string entry detailing the beauty product category
+#' 
 #' @param product_traits A tibble with one row per product with character columns corresponding
 #' to the product's name, traits, product type, and brand.
-#' @param desired_traits A character vector to further filter traits based on reviews
+#' 
+#' @param desired_traits A character vector to further filter traits based on reviews. Defaults to NULL.
+#' 
+#' @param reviewer_profile A named list of optional reviewer attributes
+#' (`skin_tone`, `skin_type`, `hair_color`, `eye_color`).  Defaults to NULL.
 #' 
 #' @return A tibble with one row per product with character column describing product name,
 #' traits, type, and brand, with numeric columns for the number of reviews and average rating.
+#' 
+#' @examples
+#' example_products <- tibble::tibble(
+#'   name = c("Better Lipstick", "Best Lip Gloss", "Bestest Foundation"),
+#'   brand = c("GlowCo", "ShineLab", "VelvetSkin"),
+#'   product_type = c("Lipstick", "Lip Gloss", "Foundation"),
+#'   description = c(
+#'     "A hydrating, long-lasting lipstick with a smooth finish.",
+#'     "Lightweight, non-sticky lip gloss for a fresh shine.",
+#'     "Matte liquid foundation ideal for oily or sensitive skin."
+#'   )
+#' )
+#'
+#' example_traits <- c("hydrating", "long-lasting", "lightweight", "matte", "sensitive")
+#'
+#' example_product_traits <- identify_products(example_products, example_traits)
+#'
+#' example_reviews <- tibble::tibble(
+#'   product_name = c("Better Lipstick", "Better Lipstick", "Best Lip Gloss", "Bestest Foundation"),
+#'   product_type = c("Lipstick", "Lipstick", "Lip Gloss", "Foundation"),
+#'   rating = c(5, 4, 4, 5),
+#'   skin_tone = c("medium", "light", "medium", "deep"),
+#'   skin_type = c("dry", "normal", "combination", "sensitive"),
+#'   hair_color = c("brown", "blonde", "black", "brown"),
+#'   eye_color = c("brown", "blue", "brown", "hazel")
+#' )
+#'
+#' product_recommender(
+#'   reviews = example_reviews,
+#'   type = "Lipstick",
+#'   product_traits = example_product_traits,
+#'   desired_traits = c("hydrating"),
+#'   reviewer_profile = list(skin_type = "dry")
+#' )
 #' 
 #' 
 #'
 
 
 
-#Maybe edit desired_traits? Unnecessary from the traits from product traits or not?
+#Function recommending products
 product_recommender <- function(reviews, type, product_traits, desired_traits = NULL,  
 reviewer_profile = list(skin_tone = NULL, skin_type = NULL, 
                         hair_color = NULL, eye_color = NULL)) {
@@ -50,7 +91,7 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   }
   
   #Identifying missing columns from reviews
-  review_cols <- c("product_name", "product_type", "rating")
+  review_cols <- c("product_name", "product_type", "rating", "brand")
   missing_review_cols <- setdiff(review_cols, names(reviews))
   if (length(missing_review_cols) > 0) {
     stop("Missing necessary columns: ", paste(missing_review_cols, collapse = ", "))
@@ -101,13 +142,13 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   filtered_reviews <- stringdist_inner_join(
     reviews, 
     typed_products,
-    #Add product names to
-    by = c("product_name" = "product_name"), 
+    #joining by names
+    by = c("product_name" = "name", "brand" = "brand"), 
     #we can change this depending on how far the distance is
     method = "jw",
     max_dist = 0.15                        
-  ) %>% 
-    rename(product_name = product_name.y)
+  ) 
+    
   
   
   #Filtering based on reviewer profile  
@@ -175,66 +216,5 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
 }
 
 
-
-#Sample tests
-
-sample_products <- tibble(
-  name = c("HydraGlow Serum", "Pure Matte Foundation", "Charcoal Detox Mask", 
-           "Daily Sun Shield","Grip-Filled Primer","All-Day Prime"),
-  brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare","Lassié", "RealBrand"),
-  product_type = c("Serum", "Foundation", "Mask", "Sunscreen", "Primer", "Primer"),
-  description = c(
-    "A lightweight, hydrating facial serum formulated for dry and sensitive skin. 
-    Fragrance-free.",
-    "Long-wearing liquid foundation with a smooth, matte finish. Ideal for oily skin.",
-    "Deep-cleansing clay mask that leaves pores feeling fresh and clean without drying.",
-    "Non-greasy, water-resistant mineral sunscreen that is gentle on sensitive skin.",
-    "Lightweight, long-lasting primer to support sensitive skin",
-    "Long-lasting primer to go all day. Perfect for keeping makeup fresh."
-  )
-)
-
-target_traits <- c("lightweight", "hydrating", 
-                   "dry", "sensitive", "matte", "smooth", "oily", "gentle", "fresh", "long-lasting")
-
-
-results <- identify_products(sample_products, target_traits, ud_model)
-
-
-sample_reviews <-tibble(product_name = c("HydraGlow Serum", "Pure Matte Foundation", "Charcoal Detox Mask", 
-"Daily Sun Shield", "Grip-Filled Primer", "All-Day Prime","All-Day Prime" ),
-brand = c("SuperSkin", "VelvetBeauty", "EarthPure", "SolCare", "Lassié", "RealBrand", "RealBrand"),
-product_type = c("Serum", "Foundation", "Mask", "Sunscreen", "Primer", "Primer", "Primer"),
-rating = c(5, 4, 2, 5, 4, 4, 5),
-skin_tone = c("medium", "medium", NA, "medium", "deep", "light", NA ),
-skin_type = c("dry", "dry", "oily", NA, NA, "sensitive", NA),
-hair_color = c("brown", NA, NA, NA, "black", "black", "blonde"),
-eye_color = c("brown", "brown", NA, NA, "blue", "brown", "brown")
-
-)
-
-#Sample to see product filtered on type
-sample_rec1 <- product_recommender(sample_reviews, "Primer", results, reviewer_profile = NULL)
-
-#Should get the Primer observations
-print(sample_rec1)
-
-#Sample using reviewer profile
-sample_rec2 <- product_recommender(sample_reviews, "Primer", results, 
-reviewer_profile = list(skin_type = "sensitive"))
-#Should only be All-Day Prime (1 review)
-print(sample_rec2)
-
-#Sample using desired_traits
-sample_rec3 <- product_recommender(sample_reviews, "Primer", results, desired_traits = c("sensitive"))
-#Should only be Grip-Filled Prime
-print(sample_rec3)
-
-#Sample using reviewer profile and desired traits
-
-sample_rec3 <- product_recommender(sample_reviews, "Primer", results, desired_traits = c("long-lasting"),
- reviewer_profile = list(eye_color = "blue"))
-#Should only be Grip-Filled Primer
-print(sample_rec3)
 
 
