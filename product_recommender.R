@@ -42,7 +42,7 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   
   
   #Identifying missing columns for product_traits
-  product_traits_cols <- c("product_name", "traits", "product_type", "brand")
+  product_traits_cols <- c("name", "traits", "product_type", "brand")
   missing_cols <- setdiff(product_traits_cols, names(product_traits))
   if (length(missing_cols) > 0) {
     stop("Missing necessary columns: ", paste(missing_cols, collapse = ", "))
@@ -75,9 +75,11 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   profile_characteristics <- c("skin_tone", "skin_type", "hair_color", 
   "eye_color")
   
+  #Looping through characteristics
   for (characteristic in profile_characteristics) {
     cur_characteristic <- reviewer_profile[[characteristic]]
     
+    #Making sure characteristics are strings
     if (!is.null(cur_characteristic)) {
       if (!is_string(cur_characteristic)|| is.na(cur_characteristic)) {
         stop("`reviewer_profile$", characteristic, "` must be a single string.")
@@ -85,11 +87,6 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
     
     }
   }
-  
-  
-  
-  
-  
   
   
   #Only getting products for our specific category
@@ -156,7 +153,6 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
     
     
     #Protect against word boundaries
-    
     trait_pattern <- paste0("\\b(", paste(trait_vector, collapse = "|"), ")\\b")
     
     recommendations <- recommendations %>%
