@@ -65,4 +65,3 @@ simulate_product_launch <- function(reviews, trait_cols, new_traits, profile, n_
 }
 
 
- 
