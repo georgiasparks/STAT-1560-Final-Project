@@ -35,3 +35,21 @@ review_data$traits[is.na(review_data$traits)] <- ""
 for (i in 1:length(traits)) {
   review_data[trait_cols[i]] <- as.numeric(str_count(review_data$traits, traits[i]) > 0)
 }
+
+# Now, fitting a linear model to run the optimizer:
+
+# lm w/ one "trait * skin_type" term per trait
+fit <- lm(rating ~ skin_tone + skin_type +
+            hydrating * skin_type +
+            vegan * skin_type +
+            cruelty_free * skin_type +
+            plumping * skin_type +
+            spf * skin_type,
+          data = review_data)
+
+subgroups <- unique(na.omit(review_data[, c("skin_tone", "skin_type")]))
+
+best <- optimize_product(fit, trait_cols, subgroups,
+                         objective = "worst_case", top_n = 5)
+
+winner_traits <- trait_cols[best[1, trait_cols] == 1]
