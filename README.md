@@ -28,13 +28,13 @@ This project is structured around four key functions:
 
     -   Analyzing product reviews based on review profile and designated traits.
 
--   *simulate_product_launch*
-
-    -   Simulating profile-specific consumer reviews based on historic data.
-
 -   *optimize*
 
     -   Optimizing combinations of product descriptions for highest approval in consumer demographic subgroups.
+
+-   *simulate_product_launch*
+
+    -   Simulating profile-specific consumer reviews based on historic data.
 
 Further information of functions can be found within their respective files.
 
