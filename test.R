@@ -137,6 +137,25 @@ expect_true(sample_prof_trait$product_name == "Grip-Filled Primer" )
 
 
 
+# Sample tests for optimize_product
 
+# Non character trait_cols
+number_trait_cols <- c(1, 2, 3)
+expect_error(optimize_product(fit, number_trait_cols, subgroups))
+
+# Non data frame subgroups
+matrix_subgroups <- as.matrix(subgroups)
+expect_error(optimize_product(fit, trait_cols, matrix_subgroups))
+
+# Missing a trait the model uses
+trait_cols_missing <- trait_cols[c(1, 3)]
+expect_error(optimize_product(fit, trait_cols_missing, subgroups))
+
+# Missing a needed subgroup column
+subgroups_missing <- subgroups %>% select(skin_tone)
+expect_error(optimize_product(fit, trait_cols, subgroups_missing))
+
+# max_traits too small
+expect_error(optimize_product(fit, trait_cols, subgroups, max_traits = 0))
 
 
