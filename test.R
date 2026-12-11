@@ -136,5 +136,52 @@ reviewer_profile = list(eye_color = "blue"))
 expect_true(sample_prof_trait$product_name == "Grip-Filled Primer" )
 
 
+# Sample data for simulate_product_launch and optimize_product
+
+n <- 1000
+
+toy_reviews <- tibble(
+  skin_tone  = sample(c("light", "medium", "deep"), n, replace = TRUE),
+  skin_type = sample(c("dry", "oily", "combination"), n, replace = TRUE),
+  dewy = rbinom(n, 1, 0.4),
+  matte = rbinom(n, 1, 0.3),
+  long_lasting = rbinom(n, 1, 0.5)
+) %>%
+  mutate(
+    score = 3.5 + 0.5 * long_lasting + 0.3 * dewy - 0.2 * matte +
+      if_else(dewy == 1 & skin_type == "dry", 0.5, 0) +
+      if_else(matte == 1 & skin_type == "oily", 0.5, 0) +
+      rnorm(n, mean = 0, sd = 0.8),
+    rating = round(score),
+    rating = if_else(rating > 5, 5, rating),
+    rating = if_else(rating < 1, 1, rating)
+  ) %>%
+  select(-score)
+
+toy_trait_cols <- c("dewy", "matte", "long_lasting")
+toy_profile <- list(skin_tone = "medium", skin_type = "dry")
+
+toy_fit <- lm(rating ~ dewy * skin_type + matte * skin_type +
+                long_lasting + skin_tone, data = toy_reviews)
+
+toy_subgroups <- unique(toy_reviews[, c("skin_tone", "skin_type")])
 
 
+# Sample tests for simulate_product_launch
+
+# New trait that is not in trait_cols
+expect_error(simulate_product_launch(toy_reviews, toy_trait_cols,
+                                     "brightening", toy_profile))
+
+# Profile value that is not in the data
+purple_profile <- list(skin_tone = "blue", skin_type = "dry")
+expect_error(simulate_product_launch(toy_reviews, toy_trait_cols,
+                                     "dewy", purple_profile))
+
+# Output should have n_reviews rows, ratings from 1-5, and the profile values
+sample_sim <- simulate_product_launch(toy_reviews, toy_trait_cols,
+                                      c("dewy", "long_lasting"), toy_profile,
+                                      n_reviews = 50)
+expect_true(nrow(sample_sim) == 50)
+expect_true(all(sample_sim$rating %in% 1:5))
+expect_true(all(sample_sim$skin_type == "dry"))
