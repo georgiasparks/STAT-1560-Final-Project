@@ -185,3 +185,25 @@ sample_sim <- simulate_product_launch(toy_reviews, toy_trait_cols,
 expect_true(nrow(sample_sim) == 50)
 expect_true(all(sample_sim$rating %in% 1:5))
 expect_true(all(sample_sim$skin_type == "dry"))
+
+
+# Sample tests for optimize_product
+
+# max_traits too small
+expect_error(optimize_product(toy_fit, toy_trait_cols, toy_subgroups,
+                              max_traits = 0))
+
+# Should be sorted best first, and worst_case can never beat the average
+expect_true(all(diff(sample_best$worst_case) <= 0))
+expect_true(all(sample_best$worst_case <= sample_best$average))
+
+# Sample using max_traits
+sample_one_trait <- optimize_product(toy_fit, toy_trait_cols, toy_subgroups,
+                                     max_traits = 1)
+# Should only be the 3 single-trait combinations
+expect_true(all(sample_one_trait$n_traits == 1))
+expect_true(nrow(sample_one_trait) == 3)
+
+# Sample to check the toy data's strongest trait wins
+# long_lasting helps every subgroup, so the top worst_case product should have it
+expect_true(sample_best$long_lasting[1] == 1)
