@@ -6,9 +6,6 @@ library(stringr)
 library(ggplot2)
 #library(fmsb)
 
-#Reading products
-products <-  read_csv("~/Desktop/output.csv")
-
 #Sample reviews
 reviews_0_250 <- read_csv("~/Desktop/reviews_0-250.csv")
 reviews_250_500 <- read_csv("~/Desktop/reviews_250-500.csv")
@@ -20,6 +17,11 @@ product_info <- read_csv("product_info.csv")
 #Combining reviews
 reviews <- rbind(reviews_0_250, reviews_250_500, reviews_500_750,
                  reviews_750_1250, reviews_1250_end)
+
+# Creating a product type and brand column in reviews
+reviews <- reviews %>%
+  left_join(product_info[, c("product_id", "product_type")], by = "product_id")
+reviews$brand <- reviews$brand_name
 
 
 #Cleaning by removing unncessary columns
