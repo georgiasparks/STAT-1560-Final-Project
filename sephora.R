@@ -65,14 +65,26 @@ for (st in skin_types) {
  
  #Separating traits 
  moisturizer_data <- moisturizer_data %>%
-   separate_rows(traits, sep = ",") %>%
+   #Separating int rows 
+   separate_rows(traits, sep = ",\\s") %>%
    group_by(skin_type, traits) %>%
-   summarise(trait_score = weighted.mean(avg_rating, w = n_reviews, na.rm = TRUE), .groups = "drop") 
+   #Getting scores based on weighted averages
+   summarise(trait_score = weighted.mean(avg_rating, w = n_reviews), .groups = "drop") 
  
  
-
-
-
+#Plotting as Heatmap
+ moisturizer_skin_heatmap<- 
+   ggplot(moisturizer_data, aes(x = traits, y = skin_type, fill = trait_score)) +
+  
+   geom_tile(color = "white", linewidth = 1.5) +
+   #Adding score
+   geom_text(aes(label = round(trait_score, 2)), color = "white", size = 4.5) +
+   #Adding colors
+   scale_fill_viridis_c(option = "mako", name = "Average Score") +
+   #Labelling
+   labs(title = "Trait Score Across Skin Types", y = "Skin Type") +
+   #Cleaning up titl and background
+   theme(panel.grid = element_blank(), plot.title = element_text(face = "bold", hjust = 0.5))
 
 
 
