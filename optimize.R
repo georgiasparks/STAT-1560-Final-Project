@@ -28,7 +28,7 @@ optimize_product <- function(fit, trait_cols, subgroups, objective = "worst_case
     trait_combos <- bind_rows(without_trait, with_trait)
   }
   trait_combos <- trait_combos %>%
-    select(trait_combos, -start)
+    select(-start)
   
   # keep combinations with between one and maximum traits
   trait_combos$n_traits <- rowSums(trait_combos[trait_cols])
