@@ -1,0 +1,19 @@
+
+# Sample of optimizing/simulating ideal product launch: Moisturizers
+
+# First finding the top traits tagged in product highlights for moisturizers...
+
+# pulling only this type of product (can be repeated for another type)
+type <- "Moisturizers" 
+type_products <- product_info[product_info$product_type == type & !is.na(product_info$product_type), ]
+
+# pulling out every quoted tag using '[^']+'
+tags <- str_extract_all(type_products$description, "'[^']+'")
+
+# flatten the list into one long vector and clean out NA
+tags <- unlist(tags)
+tags <- tags[!is.na(tags)]
+
+# count how often each tag appears with the most common first
+tag_counts <- sort(table(tags), decreasing = TRUE)
+head(tag_counts, 50)
