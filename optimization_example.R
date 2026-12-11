@@ -52,4 +52,25 @@ subgroups <- unique(na.omit(review_data[, c("skin_tone", "skin_type")]))
 best <- optimize_product(fit, trait_cols, subgroups,
                          objective = "worst_case", top_n = 5)
 
-winner_traits <- trait_cols[best[1, trait_cols] == 1]
+winner_traits    <- trait_cols[best[1, trait_cols] == 1]
+runner_up_traits <- trait_cols[best[2, trait_cols] == 1]
+
+# Running simulated reviews for the winning and second-place product configuration
+skin_types <- unique(na.omit(review_data$skin_type))
+
+sim_all <- tibble()
+for (st in skin_types) {
+  winner <- simulate_product_launch(review_data, trait_cols, winner_traits,
+                                    list(skin_type = st), n_reviews = 500)
+  winner$product <- "Optimal pick"
+  
+  runner_up <- simulate_product_launch(review_data, trait_cols, runner_up_traits,
+                                       list(skin_type = st), n_reviews = 500)
+  runner_up$product <- "Runner-up"
+  
+  no_traits <- simulate_product_launch(review_data, trait_cols, character(0),
+                                       list(skin_type = st), n_reviews = 500)
+  no_traits$product <- "No traits (baseline)"
+  
+  sim_all <- bind_rows(sim_all, winner, runner_up, no_traits)
+}
