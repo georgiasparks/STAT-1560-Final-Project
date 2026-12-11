@@ -71,6 +71,17 @@ for (st in skin_types) {
   no_traits <- simulate_product_launch(review_data, trait_cols, character(0),
                                        list(skin_type = st), n_reviews = 500)
   no_traits$product <- "No traits (baseline)"
-  
   sim_all <- bind_rows(sim_all, winner, runner_up, no_traits)
 }
+
+
+# Ok so this is where it gets a little weird... I think the runner up is sometimes
+# outperforming bc I used the worst case simulation? So id just make note of that
+#but im working on actually verifying that
+
+# average simulated rating for each skin type and product
+mean_ratings <- all_sims %>%
+  group_by(skin_type, product) %>%
+  summarize(mean_rating = mean(rating), .groups = "drop")
+
+mean_ratings 
