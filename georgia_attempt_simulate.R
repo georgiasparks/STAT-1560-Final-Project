@@ -1,55 +1,64 @@
 #' Simulate reviews for a new product launch
 #' 
-#' @param reviews A data frame with one row per past review. Must contain a numeric rating column 1-5, one column for 
-#' each reviewer attribute named in profile, and one 0/1 column for each trait in trait_cols.
-#' @param trait_cols A character vector with the names of the trait columns in the reviews data frame.
+#' @param recommendations A data frame with one row per product, with columns detailing the number of product ratings, 
+#' average rating, and traits listed. Output of product_recommeder. 
+#' 
 #' @param new_traits A character vector of the traits of the new product and a subset of trait_cols.
-#' @param product_traits A tibble with one row per product with character columns corresponding
-#' to the product's name, traits, product type, and brand.
-#' @param profile A list describing the target consumer subgroup. Names are reviewer attribute columns in reviews; 
-#' values are the groups such as a certain skin tone or skin type. 
+#' 
 #' @param n_reviews The number of reviews to simulate
 #' 
 #' @return A tibble with one row per simulated review with columns review_id, rating, and one column for each attribute in profile.
 #' 
 
 
-simulate_product_launch <- function(reviews, type, product_traits, new_traits, 
-                                    reviewer_profile, n_reviews = 100) {
+simulate_product_launch <- function(recommendations, new_traits,  n_reviews = 100) {
   
-  if (!is.data.frame(reviews)) {
-    stop("`reviews` must be a data frame.")
+  if (is.numeric(n_reviews)) {
+    n_reviews <- as.integer(n_reviews)
   }
-  if (!tibble::is_tibble(product_traits)) {
+  
+  if (!tibble::is_tibble(recommendations)) {
     stop("`product_traits` must be a tibble.")
   }
-  if (!is.character(type) || length(type) != 1 || is.na(type)) {
-    stop("`type` must be a single string.")
-  }
+ 
   if (!is.character(new_traits) || length(new_traits) == 0) {
     stop("`new_traits` must be a non-empty character vector.")
   }
-  profile_cols <- names(reviewer_profile)
+  
+  if(!is.integer(n_reviews) | n_reviews < 0 ) {
+    stop("`n_reviews` must be a positive integer.")
+  }
+  
+
   
   #Reviews only for specific product type
-  typed_reviews <- reviews %>%
-    filter(product_type == type)
+ 
+  recommendations_wider <- recommendations %>%
+    #Separating each trait from a single entry
+    separate_longer_delim(
+      cols = traits, 
+      delim = ","
+    ) %>%
+    # Marking the traits as being present
+    mutate( traits_present = 1) %>%
+    #Making columns as binary variables
+    pivot_wider( names_from = traits, values_from = traits_present, 
+                values_fill = 0)
   
-  #Products only of a specific type 
-  typed_products <- product_traits %>%
-    filter(product_type == type)
+   
   
   # prepare past review data
-  model_data <- reviews %>%
-    select(rating, profile_cols, trait_cols) %>%
-    na.omit()
+  model_data <- recommendations_wider %>%
+    select(-product_name, -n_reviews)
   
   # fit the linear model (rating against every other col)
   #Maybe add interaction terms?
-  fit <- lm(rating ~ ., data = model_data)
+  fit <- lm(avg_rating ~ ., data = model_data)
   
   # adding a row describing the new product and target consumer
-  new_row <- as_tibble(profile)
+  new_row <- tibble(.rows = 1)
+  
+  trait_cols <- setdiff(names(model_data), "avg_rating")
   for(trait in trait_cols) {
     # for identification, assign 1 if the product has this trait
     new_row[[trait]] <- as.numeric(trait %in% new_traits)
@@ -69,11 +78,10 @@ simulate_product_launch <- function(reviews, type, product_traits, new_traits,
     mutate(rating = if_else(rating > 5, 5, rating)) %>%
     mutate(rating = if_else(rating < 1, 1, rating))
   
-  for(col in profile_cols) {
-    simulated_reviews[[col]] <- profile[[col]]
-  }
+  
   
   return(simulated_reviews)
 }
 
+list <- simulate_product_launch(sample_primer, new_traits = c("fresh", "long-lasting"), n_reviews = 100)
 
