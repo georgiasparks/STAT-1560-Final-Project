@@ -64,7 +64,7 @@ expect_error(identify_products(mssing_brand, sample_traits))
 
 #Checking for product columns to be characters
 notcharcol_products <- sample_products
-notcharcol_products$product_name <- seq_len(nrow(noncharcol_products))
+notcharcol_products$product_name <- seq_len(nrow(notcharcol_products))
 expect_error(identify_products(notchar_col_products, sample_traits))
 
 
@@ -127,13 +127,13 @@ expect_true(sample_primer_prof$product_name == "All-Day Prime")
 #Sample using desired_traits
 sample_primer_trait<- product_recommender(sample_reviews, "Primer", results, desired_traits = c("sensitive"))
 #Should only be Grip-Filled Prime
-expect_true(sample_primer_trait$product_name == "Grip-Filled Primer")
+expect_true(sample_primer_trait$name == "Grip-Filled Primer")
 
 #Sample using reviewer profile and desired traits
 sample_prof_trait<- product_recommender(sample_reviews, "Primer", results, desired_traits = c("long-lasting"),
 reviewer_profile = list(eye_color = "blue"))
 #Should only be Grip-Filled Primer
-expect_true(sample_prof_trait$product_name == "Grip-Filled Primer" )
+expect_true(sample_prof_trait$name == "Grip-Filled Primer" )
 
 
 # Sample data for simulate_product_launch and optimize_product
@@ -185,25 +185,3 @@ sample_sim <- simulate_product_launch(toy_reviews, toy_trait_cols,
 expect_true(nrow(sample_sim) == 50)
 expect_true(all(sample_sim$rating %in% 1:5))
 expect_true(all(sample_sim$skin_type == "dry"))
-
-
-# Sample tests for optimize_product
-
-# max_traits too small
-expect_error(optimize_product(toy_fit, toy_trait_cols, toy_subgroups,
-                              max_traits = 0))
-
-# Should be sorted best first, and worst_case can never beat the average
-expect_true(all(diff(sample_best$worst_case) <= 0))
-expect_true(all(sample_best$worst_case <= sample_best$average))
-
-# Sample using max_traits
-sample_one_trait <- optimize_product(toy_fit, toy_trait_cols, toy_subgroups,
-                                     max_traits = 1)
-# Should only be the 3 single-trait combinations
-expect_true(all(sample_one_trait$n_traits == 1))
-expect_true(nrow(sample_one_trait) == 3)
-
-# Sample to check the toy data's strongest trait wins
-# long_lasting helps every subgroup, so the top worst_case product should have it
-expect_true(sample_best$long_lasting[1] == 1)

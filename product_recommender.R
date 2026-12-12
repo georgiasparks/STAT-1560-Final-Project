@@ -91,7 +91,9 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   }
   
   #Identifying missing columns from reviews
-  review_cols <- c("product_name", "product_type", "rating", "brand")
+  review_cols <- c("product_name", 
+                  # "product_type", 
+                   "rating", "brand")
   missing_review_cols <- setdiff(review_cols, names(reviews))
   if (length(missing_review_cols) > 0) {
     stop("Missing necessary columns: ", paste(missing_review_cols, collapse = ", "))
@@ -132,7 +134,8 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   
   #Only getting products for our specific category
   typed_products <- product_traits %>%
-    filter(product_type == type)
+    filter(product_type == type) %>%
+    select( name, traits, brand, product_type )
   
   #Keeping only  reviews for the product descriptions we have and adds 
   #traits we need
@@ -140,14 +143,12 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   
   #Also might need to modify depending on data
   filtered_reviews <- stringdist_inner_join(
-    reviews, 
+    reviews,
     typed_products,
-    #joining by names
-    by = c("product_name" = "name", "brand" = "brand"), 
-    #we can change this depending on how far the distance is
+    by = c("product_name" = "name"),
     method = "jw",
-    max_dist = 0.15                        
-  ) 
+    max_dist = 0.15
+  )
     
   
   
@@ -174,10 +175,11 @@ reviewer_profile = list(skin_tone = NULL, skin_type = NULL,
   }
   
   
+  
   #Finding average rating based on traits
   recommendations <- filtered_reviews %>%
     #Grouping products and their traits
-    group_by(product_name, traits) %>%
+    group_by(name, traits) %>%
     #Summarizing ratings
     summarise(
       avg_rating = mean(rating, na.rm = TRUE),
