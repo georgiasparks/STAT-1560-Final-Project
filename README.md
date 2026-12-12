@@ -1,5 +1,9 @@
 # README
 
+### Background
+
+Within the crowded scene of cosmetics, marketing is heavily reliant upon the support of product descriptors to inform consumers of the product experience. These descriptions are frequently clouded by buzzwords and trending terms, forcing consumer expectations to be slightly uncertain, especially across specific consumer profiles. 
+
 ### Summary & Purpose
 
 This repository serves as a market research tool to analyze web-based beauty product catalogs and consumer reviews to simulate beauty product performance across various profiles and determine optimal term combinations. This project aims to answer the following practical foundational questions:
@@ -42,9 +46,13 @@ This project is structured around four key functions:
 
     -   Optimizing combinations of product descriptions for highest approval in consumer demographic subgroups.
 
+    -   Requires a linear fitted model that predicts rating from product traits and reviewer attributes, subgroups including the reviewer attributes, an objective to determine how to optimize, the maximum amount of traits a product may have, and the number of trait combinations allowed to be returned.
+
 -   *simulate_product_launch*
 
     -   Simulating profile-specific consumer reviews based on historic data.
+
+    -   
 
 Further information of functions can be found within their respective files.
 
