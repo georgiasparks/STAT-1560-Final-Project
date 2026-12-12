@@ -16,6 +16,8 @@ This repository serves as a market research tool to analyze web-based beauty pro
 
 To utilize this tool, two compatible datasets are required to provide the necessary product and review information. The product dataset should contain known product names, type, brand, and description, while reviews should refer to the same product by its name and product type. Reviews must contain numeric ratings, and have potential reviewer attributes such as skin tone, skin type, hair color, and eye color to analyze as a subgroup.
 
+For our analysis, product catalogs and product reviews were sourced from [Kaggle](https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews). It details information from Sephora's catalog, scraped in March 2023.
+
 #### Functions
 
 This project is structured around four key functions:
@@ -23,6 +25,8 @@ This project is structured around four key functions:
 -   *identify_products*
 
     -   Identifying products from product catalog based on targeted traits listed in product description.
+
+    -   
 
 -   *product_recommender*
 
