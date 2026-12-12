@@ -22,15 +22,21 @@ For our analysis, product catalogs and product reviews were sourced from [Kaggle
 
 This project is structured around four key functions:
 
+##### *Analyzing current products across consumer subgroups*
+
 -   *identify_products*
 
     -   Identifying products from product catalog based on targeted traits listed in product description.
 
-    -   
+    -   Requires product catalog, specific product traits, and product type.
 
 -   *product_recommender*
 
     -   Analyzing product reviews based on review profile and designated traits.
+
+    -   Requires past reviews, identified product output from previous function, product type, and optional inputs to filter on more traits, and analyze across profiles of skin type, skin tone, hair color, and eye color.
+
+##### *Testing future products*
 
 -   *optimize*
 
@@ -48,7 +54,7 @@ Each of the four functions are contained within their own R scripts, with the *t
 
 ### Demo 
 
-Within this repository, there is a demonstration utilizing Sephora products
+Within this repository, there is a demonstration utilizing Sephora products. This do
 
 ### 
 
