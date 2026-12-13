@@ -74,13 +74,30 @@ for (st in skin_types) {
 }
 
 
-# Ok so this is where it gets a little weird... I think the runner up is sometimes
-# outperforming bc I used the worst case simulation? So id just make note of that
-#but im working on actually verifying that
-
 # average simulated rating for each skin type and product
-mean_ratings <- all_sims %>%
+mean_ratings <- sim_all %>%
   group_by(skin_type, product) %>%
   summarize(mean_rating = mean(rating), .groups = "drop")
 
-mean_ratings 
+mean_ratings
+
+#Creating a heatmap of optimizer results by skin type
+top5 <- best[1:5, ]
+top5$rank <- 1:5
+
+heat_data <- cross_join(subgroups, top5)
+heat_data$predicted <- predict(fit, newdata = heat_data)
+
+# average over skin tones so there is one value per skin type and rank
+heat_data <- heat_data %>%
+  group_by(rank, skin_type) %>%
+  summarise(predicted = mean(predicted), .groups = "drop")
+
+ggplot(heat_data, aes(x = skin_type, y = factor(rank), fill = predicted)) +
+  geom_tile() +
+  geom_text(aes(label = round(predicted, 2))) +
+  labs(title = "Predicted Rating of Top Trait Sets by Skin Type",
+       x = "Skin type", y = "Rank (1 = optimal pick)", fill = "Predicted rating")
+
+# Table with which traits each rank has
+best[, c(trait_cols, "worst_case", "average")]
