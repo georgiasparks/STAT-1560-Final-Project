@@ -35,12 +35,13 @@ product_info$name <- product_info$product_name
 product_info$brand <- product_info$brand_name
 reviews$brand <- reviews$brand_name
 
-#Skin types
-skin_types <- c("oily", "dry", "combination", "normal")
 
-#Vegan and cruelty free products
+
+#Vegan, cruelty-free, hydrating moisturizers
 targeted_traits <- c("vegan","cruelty-free","hydrating")
- vegan_products<- identify_products(product_info, traits = targeted_traits)
+vegan_products<- identify_products(product_info, traits = targeted_traits, 
+                                   type = "Moisturizers")
+                                   
 
 
 #Vegan, cruelty-free, hydrating  moisturizers for dry skin
@@ -48,7 +49,8 @@ vegan_moisturizers_dry_skin<-product_recommender(reviews, type = "Moisturizers",
  vegan_products, reviewer_profile = list(skin_type = "dry"))
 
 
-
+#Skin types
+skin_types <- c("oily", "dry", "combination", "normal")
 #Creating product vegan moisturizer recommendations for each skin type 
 vegan_moisturizers <- list()
 for (st in skin_types) {
@@ -87,6 +89,8 @@ for (st in skin_types) {
    #Cleaning up title and background
    theme(panel.grid = element_blank(), plot.title = element_text(face = "bold", hjust = 0.5))
 
+ 
+ 
 
 
 

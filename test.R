@@ -33,7 +33,6 @@ skin_tone = c("medium", "medium", NA, "medium", "deep", "light", NA ),
 skin_type = c("dry", "dry", "oily", NA, NA, "sensitive", NA),
 hair_color = c("brown", NA, NA, NA, "black", "black", "blonde"),
 eye_color = c("brown", "brown", NA, NA, "blue", "brown", "brown")
-                        
 )
 
 #Sample results

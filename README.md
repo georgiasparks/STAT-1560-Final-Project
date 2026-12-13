@@ -8,13 +8,15 @@ Within the crowded scene of cosmetics, marketing is heavily reliant upon the sup
 
 This repository serves as a market research tool to analyze web-based beauty product catalogs and consumer reviews to simulate beauty product performance across various profiles and determine optimal term combinations. This project aims to answer the following practical foundational questions:
 
-1.   Which specific product descriptive terms drive higher ratings across distinct consumer profiles?
+1.  Which specific product descriptive terms drive higher ratings across distinct consumer profiles?
 
-2.   How is the approval for a new hypothetical product by a consumer profile given its known product traits expected to be distributed?
+2.  How is the approval for a new hypothetical product by a consumer profile given its known product traits expected to be distributed?
 
 3.  Which combinations of descriptive for a product maximizes and minimizes performance across consumer subgroups?
 
 ### Design
+
+#### Collaboration
 
 #### Data
 
@@ -60,7 +62,21 @@ Further information of functions can be found within their respective files.
 
 Each of the four functions are contained within their own R scripts, with the *test* file offering both samples of function uses and various checks for accuracy.
 
-### Demo 
+#### Libraries
+
+The following libraries are required for utilizing these functions:
+
+-   tidyverse:Reading data files (readr), Data manipulation and organization (dplyr), visualization (ggplot), and string manipulation (stringr)
+
+-   rlang: Conditioning for writing functions.
+
+-   fuzzyjoin: Joining data with more complicated formatting
+
+-   testhat: Performing function tests.
+
+#### Limitations
+
+### Demo
 
 Within this repository, there is a demonstration utilizing Sephora products. This do
 

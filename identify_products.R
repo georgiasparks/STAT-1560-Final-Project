@@ -5,6 +5,7 @@
 #' columns corresponding to each product's name, brand, product type, and 
 #' description.
 #' @param traits A character vector with the names of desired traits from the products
+#' @param type A character vector with type of products to identify. 
 #' @return A tibble with one row per product with character columns corresponding
 #' to the product's name, traits, product type, and brand.
 #' @examples
@@ -26,7 +27,7 @@
          
 
 
-identify_products <- function(products, traits) {
+identify_products <- function(products, traits, type = NULL) {
   
   #Defining columns needed to determine identify the product
   product_cols <- c("name", "product_type","description", "brand")
@@ -56,11 +57,22 @@ identify_products <- function(products, traits) {
     
   }
   
-  
+
   
   #Making sure traits are all characters
   if (!is.character(traits) || length(traits) == 0) {
     stop("`traits` must be a non-empty character vector")
+  }
+  
+  
+  #Making sure type is a character
+  if (!is.null(type)) {
+    if (!is.character(type) || length(type) == 0) {
+      stop("`type` must either be NULL or a non-empty character vector.")
+    }
+    #Filtering products based on product type
+    products <- products %>%
+      filter(product_type %in% type)
   }
   
   
@@ -72,7 +84,10 @@ identify_products <- function(products, traits) {
   
   #Filtering out NA and blank descriptions
   products <- products %>%
-    filter(!is.na(description), str_trim(description) != "")
+    filter(!is.na(description), str_trim(description) != "") %>%
+    distinct(name, .keep_all = TRUE)
+  
+  
   
   #Replacing hyphen with underscore
   products$description <-  str_replace_all(products$description,
@@ -111,6 +126,8 @@ identify_products <- function(products, traits) {
   #Replacing underscores back with hyphens
   product_traits$traits <- str_replace_all(product_traits$traits, pattern = "_",
                                            replace = "-")
+  
+  
   
   return(product_traits)
 }
