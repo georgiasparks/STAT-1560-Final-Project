@@ -28,13 +28,9 @@ For our analysis, product catalogs and product reviews were sourced from [Kaggle
 
 #### Functions
 
-![](images/STAT 1560.png){width="683"}
-
 This project is structured around four key functions:
 
 ##### *Analyzing current products across consumer subgroups*
-
-![](images/STAT 1560(1).png){width="684"}
 
 -   *identify_products*
 
@@ -49,8 +45,6 @@ This project is structured around four key functions:
     -   Requires past reviews, identified product output from previous function, product type, and optional inputs to filter on more traits, and analyze across profiles of skin type, skin tone, hair color, and eye color.
 
 ##### *Testing future products*
-
-![](images/STAT 1560(2).png){width="660"}
 
 -   *optimize*
 
@@ -83,7 +77,5 @@ The following libraries are required for utilizing these functions:
 -   testhat: Performing function tests.
 
 ### Demo
-
-Within this repository, there is a demonstration utilizing Sephora products. This do
 
 #### 
