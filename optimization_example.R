@@ -101,3 +101,13 @@ ggplot(heat_data, aes(x = skin_type, y = factor(rank), fill = predicted)) +
 
 # Table with which traits each rank has
 best[, c(trait_cols, "worst_case", "average")]
+
+#Creating a stacked bar chart of simulated ratings for the optimal pick
+winner_sims <- sim_all[sim_all$product == "Optimal pick", ]
+
+ggplot(winner_sims, aes(x = skin_type, fill = factor(rating))) +
+  geom_bar() +
+  scale_fill_viridis_d(option = "mako", name = "Star rating") +
+  labs(title = "Simulated Ratings for the Optimal Moisturizer",
+       x = "Skin type", y = "Number of simulated reviews")
+
