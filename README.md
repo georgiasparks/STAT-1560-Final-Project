@@ -18,7 +18,7 @@ This repository serves as a market research tool to analyze web-based beauty pro
 
 #### Collaboration
 
-This repository was jointly designed and created by Aura Machanic and Georgia Sparks.
+This repository was jointly designed and created by Aura Machanic and Georgia Sparks. Of the four functions created, two were placed into the hands of each contributor. Georgia managed the functions tasked with analyzing current products, while Aura created the functions for testing future products.
 
 #### Data
 
@@ -28,9 +28,13 @@ For our analysis, product catalogs and product reviews were sourced from [Kaggle
 
 #### Functions
 
+![](images/STAT 1560.png){width="683"}
+
 This project is structured around four key functions:
 
 ##### *Analyzing current products across consumer subgroups*
+
+![](images/STAT 1560(1).png){width="684"}
 
 -   *identify_products*
 
@@ -45,6 +49,8 @@ This project is structured around four key functions:
     -   Requires past reviews, identified product output from previous function, product type, and optional inputs to filter on more traits, and analyze across profiles of skin type, skin tone, hair color, and eye color.
 
 ##### *Testing future products*
+
+![](images/STAT 1560(2).png){width="660"}
 
 -   *optimize*
 
@@ -80,10 +86,4 @@ The following libraries are required for utilizing these functions:
 
 Within this repository, there is a demonstration utilizing Sephora products. This do
 
-#### Limitations
-
-Although the two datasets are quite extensive, when paired together,
-
-### 
-
-### 
+#### 
