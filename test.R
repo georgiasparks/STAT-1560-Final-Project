@@ -195,7 +195,6 @@ without_longwear <- simulate_product_launch(toy_reviews, toy_trait_cols,
                                             n_reviews = 2000)
 expect_true(mean(with_longwear$rating) > mean(without_longwear$rating))
 
-
 # Sample tests for optimize_product
 
 # max_traits too small
