@@ -22,7 +22,6 @@ head(tag_counts, 50)
 traits <- c("hydrating", "vegan", "cruelty-free", "plumping", "spf")
 product_traits <- identify_products(product_info, traits)
 
-
 # getting info from review data for moisturizers
 trait_cols <- str_replace_all(traits, "[- ]", "_")
 
