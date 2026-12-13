@@ -18,6 +18,8 @@ This repository serves as a market research tool to analyze web-based beauty pro
 
 #### Collaboration
 
+This repository was jointly designed and created by Aura Machanic and Georgia Sparks.
+
 #### Data
 
 To utilize this tool, two compatible datasets are required to provide the necessary product and review information. The product dataset should contain known product names, type, brand, and description, while reviews should refer to the same product by its name and product type. Reviews must contain numeric ratings, and have potential reviewer attributes such as skin tone, skin type, hair color, and eye color to analyze as a subgroup.
@@ -54,13 +56,13 @@ This project is structured around four key functions:
 
     -   Simulating profile-specific consumer reviews based on historic data.
 
-    -   
+    -   Requires past reviews with reviewer profiles and product traits, and a subset of product traits to simulate reviews for
 
 Further information of functions can be found within their respective files.
 
 #### Scripts
 
-Each of the four functions are contained within their own R scripts, with the *test* file offering both samples of function uses and various checks for accuracy.
+Each of the four functions are contained within their own R scripts, with the *test* file offering both samples of function uses and various checks for accuracy. These checks include toy examples to guarantee that data is in the correct form when inputting, and that edge/extreme cases are properly addressed.
 
 #### Libraries
 
@@ -74,11 +76,13 @@ The following libraries are required for utilizing these functions:
 
 -   testhat: Performing function tests.
 
-#### Limitations
-
 ### Demo
 
 Within this repository, there is a demonstration utilizing Sephora products. This do
+
+#### Limitations
+
+Although the two datasets are quite extensive, when paired together,
 
 ### 
 

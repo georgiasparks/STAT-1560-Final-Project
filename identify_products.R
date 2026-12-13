@@ -22,7 +22,7 @@
 #'
 #' example_traits <- c("hydrating", "long-lasting", "lightweight", "matte", "sensitive")
 #'
-#' identify_products(example_products, example_traits)
+#' identify_products(example_products, example_traits, type = NULL)
 #'  path.R
          
 
@@ -65,7 +65,7 @@ identify_products <- function(products, traits, type = NULL) {
   }
   
   
-  #Making sure type is a character
+  #Making sure type is a character or null
   if (!is.null(type)) {
     if (!is.character(type) || length(type) == 0) {
       stop("`type` must either be NULL or a non-empty character vector.")
