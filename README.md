@@ -58,7 +58,7 @@ This project is structured around four key functions:
 
     -   Requires past reviews with reviewer profiles and product traits, and a subset of product traits to simulate reviews for
 
-Further information of functions can be found within their respective files.
+Further information of functions can be found within their respective files, as well as visualizations of the workflow within the Design Diagrams folder.
 
 #### Scripts
 
@@ -74,8 +74,10 @@ The following libraries are required for utilizing these functions:
 
 -   fuzzyjoin: Joining data with more complicated formatting
 
--   testhat: Performing function tests.
+-   testthat: Performing function tests.
 
 ### Demo
+
+Following the Sephora dataset linked earlier in this document, a user can complete a demonstration analysis from running the code contained in the Sephora Results folder. This allows and individual to analyze Moisturizers titled "vegan", "cruelty-free", and "hydrating" across the four skin types attributed by reviewer profiles.
 
 #### 
